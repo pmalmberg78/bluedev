@@ -1,0 +1,52 @@
+---
+# yaml-language-server: $schema=https://schema.blue-build.org/recipe-v1.json
+# image will be published to ghcr.io/pmalmberg78/bluedev-nvidia
+# Laptop variant: same desktop as recipe.yml + NVIDIA driver (Razer Blade 15, RTX 2060).
+# Deliberately based on Universal Blue (unlike recipe.yml's official Fedora base):
+# the akmods module is officially supported only on ublue bases — it bakes the
+# prebuilt driver RPMs + bootc kargs (nouveau blacklist, nvidia-drm.modeset)
+# into the image, so no rpm-ostree layering dance on the host.
+name: bluedev-nvidia
+description: Niri + DankMaterialShell desktop image with NVIDIA drivers (Universal Blue Silverblue)
+
+# the base image to build on top of (FROM) and the version tag to use
+base-image: ghcr.io/ublue-os/silverblue-main
+image-version: latest # You can pin to a specific Fedora major version as well (e.g. "44")
+
+# module configuration, executed in order
+modules:
+  # Baked-in config: files/system/etc/dms/cli-policy.json -> /etc/dms/cli-policy.json
+  - type: files
+    files:
+      - source: system
+        destination: /
+      - source: scripts
+        destination: /usr/local/bin # host-side helpers; install-flatpaks.sh is run once after install
+
+  - type: dnf
+    repos:
+      copr:
+        - avengemedia/dms
+    install:
+      packages:
+        - niri
+        - dms
+        - wl-clipboard
+        - distrobox
+    remove:
+      packages:
+        - firefox
+        - firefox-langpacks
+
+  # NVIDIA kernel driver built at image-build time (ublue-os/akmods).
+  # RTX 2060 = Turing -> the open kernel module flavour is the preferred option.
+  # Secure Boot: the module still needs a MOK enrollment on the host (one-time),
+  # or Secure Boot disabled — same requirement as the old rpm-ostree layering flow.
+  - type: akmods
+    nvidia-driver: nvidia-open
+
+  # Flatpak: no module needed — ublue bases ship with the system Flathub remote
+  # configured; apps are installed once per machine via
+  # /usr/local/bin/install-flatpaks.sh (post-install, not re-run on updates).
+
+  - type: signing

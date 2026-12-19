@@ -1,45 +1,42 @@
 ---
 # yaml-language-server: $schema=https://schema.blue-build.org/recipe-v1.json
-# image will be published to ghcr.io/<user>/<name>
+# image will be published to ghcr.io/pmalmberg78/bluedev
 name: bluedev
-# description will be included in the image's metadata
-description: This is my personal OS image.
+description: Niri + DankMaterialShell desktop image on Fedora Silverblue
 
 # the base image to build on top of (FROM) and the version tag to use
-base-image: ghcr.io/ublue-os/silverblue-main
-image-version: latest # You can pin to a specific version of Fedora as well
+base-image: quay.io/fedora/silverblue
+image-version: latest # You can pin to a specific Fedora major version as well (e.g. "44")
 
 # module configuration, executed in order
-# you can include multiple instances of the same module
 modules:
+  # Baked-in config: files/system/etc/dms/cli-policy.json -> /etc/dms/cli-policy.json
+  # (DankMaterialShell immutable-system policy override so `dms setup` is allowed;
+  #  it only writes to /etc and ~/.config, both writable on this image)
   - type: files
     files:
       - source: system
-        destination: / # copies files/system/* (* means everything inside it) into your image's root folder /
+        destination: / # copies files/system/* into your image's root folder /
+      - source: scripts
+        destination: /usr/local/bin # host-side helpers; install-flatpaks.sh is run once after install
 
   - type: dnf
     repos:
       copr:
-        - atim/starship
+        - avengemedia/dms # dms shell; its COPR repo pulls the avengemedia/danklinux dependency
     install:
       packages:
-        - micro
-        - starship
+        - niri # scrollable-tiling Wayland compositor (official Fedora repo, no COPR needed)
+        - dms # DankMaterialShell bar/launcher/lock screen
+        - wl-clipboard # terminal<->GUI clipboard access
+        - distrobox # podman-based container dev environments (state lives in writable /var)
     remove:
       packages:
-        # example: removing firefox (in favor of the flatpak)
-        # "firefox" is the main package, "firefox-langpacks" is a dependency
         - firefox
-        - firefox-langpacks # also remove firefox dependency (not required for all packages, this is a special case)
+        - firefox-langpacks # replaced by the flatpak installed via /usr/local/bin/install-flatpaks.sh
 
-  - type: default-flatpaks
-    configurations:
-      - notify: true # Send notification after install/uninstall is finished (true/false)
-        scope: system
-        # If no repo information is specified, Flathub will be used by default
-        install: # system flatpaks we want all users to have and not remove
-          - org.mozilla.firefox
-          - org.gnome.Loupe
-      - scope: user # Also add Flathub user repo, but no user packages
+  # Flatpak: runtime ships in the Silverblue base; official Fedora images do
+  # NOT preconfigure Flathub, so /usr/local/bin/install-flatpaks.sh adds the
+  # remote and installs apps once per machine (post-install, not on updates).
 
   - type: signing # this sets up the proper policy & signing files for signed images to work fully
