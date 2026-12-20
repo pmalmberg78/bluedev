@@ -34,10 +34,21 @@ The `latest` tag will automatically point to the latest build. That build will s
 
 Two experimental CoreOS-based images are built from the same recipes directory:
 
-- **`bluedev-fcos`** — homelab/AI server on the [uCore](https://projectucore.org) base (ZFS, NFS server utilities, podman, distrobox baked in). After switching: create pools with writable mountpoints (`zpool create -m /var/tank tank /dev/sdX`), edit `/etc/exports.d/bluedev.exports`, then run `sudo bluedev-nfs-setup` once.
-- **`bluedev-fcos-desktop`** — minimal niri + DankMaterialShell desktop on stock Fedora CoreOS (AMD/Intel GPUs only). Run `/usr/local/bin/install-flatpaks.sh` once after install, same as the Silverblue images.
+- **`bluedev-server`** — homelab/AI server on the [uCore](https://projectucore.org) base (ZFS, NFS server utilities, podman, distrobox baked in). After switching: create pools with writable mountpoints (`zpool create -m /var/tank tank /dev/sdX`), edit `/etc/exports.d/bluedev.exports`, then run `sudo bluedev-nfs-setup` once.
+- **`bluedev-minimal-desktop`** — minimal niri + DankMaterialShell desktop on stock Fedora CoreOS (AMD/Intel GPUs only). Run `/usr/local/bin/install-flatpaks.sh` once after install, same as the Silverblue images.
 
-Rebase with the same `bootc switch` flow as above, e.g. `bootc switch ghcr.io/pmalmberg78/bluedev-fcos:latest`.
+Rebase with the same `bootc switch` flow as above, e.g. `bootc switch ghcr.io/pmalmberg78/bluedev-server:latest`.
+
+### First-boot config (Ignition)
+
+`ignition/bluedev-server.bu` is a Butane template for machine-specific first-boot setup (SSH keys for the `core` user, hostname). Ignition runs **once, on the first boot of a fresh install** — it does not run on `bootc switch` rebases:
+
+```bash
+butane --strict ignition/bluedev-server.bu > bluedev-server.ign
+sudo coreos-installer install /dev/sdX -i bluedev-server.ign
+```
+
+For bare bootc installs, place the compiled `.ign` at `/boot/ignition/config.ign` and add the kernel args `ignition.platform.id=metal ignition.firstboot`. ZFS pools are not supported by Ignition — create them manually after first boot, then run `bluedev-nfs-setup`.
 
 ## ISO
 

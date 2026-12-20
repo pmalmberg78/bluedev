@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# bluedev-nfs-setup — one-shot NFS server setup for bluedev-fcos.
+# bluedev-nfs-setup — one-shot NFS server setup for bluedev-server.
 # Run ONCE as root after editing /etc/exports.d/bluedev.exports and creating
 # your zpools (pools need writable mountpoints: zpool create -m /var/tank ...).
 # Re-run after editing the exports file. Not part of image updates; the

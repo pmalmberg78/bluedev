@@ -1,7 +1,7 @@
 ---
 # yaml-language-server: $schema=https://schema.blue-build.org/recipe-v1.json
-# image will be published to ghcr.io/pmalmberg78/bluedev-fcos
-name: bluedev-fcos
+# image will be published to ghcr.io/pmalmberg78/bluedev-server
+name: bluedev-server
 description: "Fedora CoreOS homelab/AI server image (uCore base: ZFS, NFS, podman baked in)"
 
 # uCore = ublue-os Fedora CoreOS server images. Every current image ships the
@@ -17,9 +17,9 @@ modules:
   # quadlet example for the LLM stack. Runtime helpers go to /usr/local/bin.
   - type: files
     files:
-      - source: fcos-system
-        destination: / # copies files/fcos-system/* into the image root
-      - source: fcos-scripts
+      - source: server-system
+        destination: / # copies files/server-system/* into the image root
+      - source: server-scripts
         destination: /usr/local/bin # bluedev-nfs-setup; run once after editing exports
 
   # No dnf module needed: nfs-utils, distrobox, zfs tools, podman-compose,

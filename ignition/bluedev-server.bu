@@ -1,0 +1,31 @@
+variant: fcos
+version: 1.5.0
+# Butane template for bluedev-server first-boot provisioning.
+#
+# Ignition runs ONCE, on the first boot of a fresh install — it is embedded
+# at install time and does NOT run on `bootc switch` rebases. Use the
+# baked-in helpers (bluedev-nfs-setup etc.) for rebase-based installs.
+#
+# Compile:   butane --strict bluedev-server.bu > bluedev-server.ign
+# Install:   sudo coreos-installer install /dev/sdX -i bluedev-server.ign
+# (bare bootc installs: put the .ign at /boot/ignition/config.ign and add
+#  kernel args `ignition.platform.id=metal ignition.firstboot`)
+#
+# Note: ZFS pools cannot be created via Ignition — create them manually
+# after first boot (zpool create -m /var/tank tank /dev/sdX), then run
+# bluedev-nfs-setup for the NFS side.
+
+passwd:
+  users:
+    # FCOS/uCore convention: the `core` sudo user. Set its SSH key here;
+    # add more users as needed (passwords via passwd_hash, not plaintext).
+    - name: core
+      ssh_authorized_keys:
+        - ssh-ed25519 AAAA...REPLACE_WITH_YOUR_KEY user@host
+
+storage:
+  files:
+    - path: /etc/hostname
+      mode: 0644
+      contents:
+        inline: bluedev-server-01

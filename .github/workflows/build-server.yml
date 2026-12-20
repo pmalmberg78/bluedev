@@ -1,4 +1,4 @@
-name: bluebuild-fcos-desktop
+name: bluebuild-server
 on:
   schedule:
     - cron:
@@ -6,21 +6,19 @@ on:
         # (20 minutes after last ublue images start building)
   push:
     paths:
-      # only rebuild when this recipe's inputs change; note files/system and
-      # files/scripts are shared with the Silverblue recipes (build.yml), so
-      # changes there rebuild both — that's intended
-      - "recipes/recipe-fcos-desktop.yml"
-      - "files/system/**"
-      - "files/scripts/**"
+      # only rebuild when this recipe's inputs change
+      - "recipes/recipe-server.yml"
+      - "files/server-system/**"
+      - "files/server-scripts/**"
       - "cosign.pub"
-      - ".github/workflows/build-fcos-desktop.yml"
+      - ".github/workflows/build-server.yml"
   pull_request:
     paths:
-      - "recipes/recipe-fcos-desktop.yml"
-      - "files/system/**"
-      - "files/scripts/**"
+      - "recipes/recipe-server.yml"
+      - "files/server-system/**"
+      - "files/server-scripts/**"
       - "cosign.pub"
-      - ".github/workflows/build-fcos-desktop.yml"
+      - ".github/workflows/build-server.yml"
   workflow_dispatch: # allow manually triggering builds
 jobs:
   bluebuild:
@@ -34,7 +32,7 @@ jobs:
       fail-fast: false # stop GH from cancelling all matrix builds if one fails
       matrix:
         recipe:
-          - recipe-fcos-desktop.yml
+          - recipe-server.yml
     steps:
       # the build is fully handled by the reusable github action
       - name: Build Custom Image
