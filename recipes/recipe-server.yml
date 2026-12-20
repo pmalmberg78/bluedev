@@ -20,10 +20,19 @@ modules:
       - source: server-system
         destination: / # copies files/server-system/* into the image root
       - source: server-scripts
-        destination: /usr/local/bin # bluedev-nfs-setup; run once after editing exports
+        destination: /usr/local/bin # bluedev-nfs-setup, strata-setup; run once each
 
-  # No dnf module needed: nfs-utils, distrobox, zfs tools, podman-compose,
-  # firewalld and cockpit are already baked into the uCore base image.
+  # Everything else (nfs-utils, distrobox, zfs tools, podman-compose,
+  # firewalld, cockpit) is already in the uCore base. This is the one gap:
+  # FCOS/uCore ship neither Python nor git, and Strata's setup.sh (invoked
+  # by strata-setup) needs python3 with venv+ensurepip plus git for the
+  # checkout. Layered here so the helper just works on a fresh machine.
+  - type: dnf
+    install:
+      packages:
+        - git
+        - python3
+        - python3-pip
 
   # Post-install (once per machine, documented here so it travels with the recipe):
   #   1. ZFS: modules load at boot via /etc/modules-load.d/zfs.conf. Create pools
@@ -32,7 +41,8 @@ modules:
   #   2. NFS: edit /etc/exports.d/bluedev.exports, then  sudo bluedev-nfs-setup
   #      (labels export trees for SELinux, exportfs -ra, enables nfs-server,
   #      opens the firewalld nfs service).
-  #   3. LLM stack: copy /usr/share/bluedev/quadlet/stratallm.container.example
-  #      to ~/.config/containers/systemd/ and adjust (rootless quadlet unit).
+  #   3. LLM stack: run  strata-setup  once — clones Strata into
+  #      ~/.local/share/strata and runs its setup.sh (first run: venv, deps,
+  #      model download, serve). Re-run to update.
 
   - type: signing # this sets up the proper policy & signing files for signed images to work fully

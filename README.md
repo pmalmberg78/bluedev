@@ -34,7 +34,7 @@ The `latest` tag will automatically point to the latest build. That build will s
 
 Two experimental CoreOS-based images are built from the same recipes directory:
 
-- **`bluedev-server`** — homelab/AI server on the [uCore](https://projectucore.org) base (ZFS, NFS server utilities, podman, distrobox baked in). After switching: create pools with writable mountpoints (`zpool create -m /var/tank tank /dev/sdX`), edit `/etc/exports.d/bluedev.exports`, then run `sudo bluedev-nfs-setup` once.
+- **`bluedev-server`** — homelab/AI server on the [uCore](https://projectucore.org) base (ZFS, NFS server utilities, podman, distrobox baked in). After switching: create pools with writable mountpoints (`zpool create -m /var/tank tank /dev/sdX`), edit `/etc/exports.d/bluedev.exports`, then run `sudo bluedev-nfs-setup` once. For the LLM stack, run `strata-setup` once (clones [Strata](https://github.com/Niko1221/Strata) and runs its installer).
 - **`bluedev-minimal-desktop`** — minimal niri + DankMaterialShell desktop on stock Fedora CoreOS (AMD/Intel GPUs only). Run `/usr/local/bin/install-flatpaks.sh` once after install, same as the Silverblue images. FCOS has no user-creation installer — use `ignition/bluedev-minimal-desktop.bu` at install time (or create your user manually via the `core` account).
 
 Rebase with the same `bootc switch` flow as above, e.g. `bootc switch ghcr.io/pmalmberg78/bluedev-server:latest`.

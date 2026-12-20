@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+#
+# strata-setup — one-shot Strata (TUI/API server) install.
+# Run ONCE per machine after switching to the bluedev-server image.
+#
+# Clones https://github.com/Niko1221/Strata into ~/.local/share/strata and
+# runs its setup.sh: the first run creates the Python venv, installs the
+# server dependencies, downloads the model and starts serving; later runs
+# just (re)start it. Re-run any time to update the checkout and restart.
+#
+# Prerequisites are layered into the image by recipes/recipe-server.yml
+# (git + python3 with venv) — FCOS ships neither. Strata's setup.sh needs
+# Python 3.10+ with venv+ensurepip and writes its venv/models inside the
+# checkout, so it runs from a writable copy in $HOME, never from the
+# immutable /usr tree.
+
+set -oue pipefail
+
+# If run via sudo, install into the invoking user's home, not root's.
+if [ "$(id -u)" -eq 0 ] && [ -n "${SUDO_USER:-}" ] && [ "${SUDO_USER}" != "root" ]; then
+    HOME="$(getent passwd "${SUDO_USER}" | cut -d: -f6)"
+    export HOME
+fi
+
+STRATA_DIR="${STRATA_DIR:-${HOME}/.local/share/strata}"
+REPO_URL="https://github.com/Niko1221/Strata.git"
+
+if [ -d "${STRATA_DIR}/.git" ]; then
+    echo "Updating Strata in ${STRATA_DIR} ..."
+    git -C "${STRATA_DIR}" pull --ff-only
+else
+    echo "Cloning Strata into ${STRATA_DIR} ..."
+    mkdir -p "$(dirname "${STRATA_DIR}")"
+    git clone --depth 1 "${REPO_URL}" "${STRATA_DIR}"
+fi
+
+cd "${STRATA_DIR}"
+exec ./setup.sh "$@"

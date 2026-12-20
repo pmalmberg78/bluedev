@@ -109,9 +109,20 @@ exportfs -v               # verify
 
 From a client: `mount -t nfs4 <server>:/var/tank/data /mnt`.
 
-## 6. LLM stack (optional)
+## 6. LLM stack — Strata (optional)
 
-Copy the quadlet example and adjust image/ports/volumes:
+`strata-setup` clones [Strata](https://github.com/Niko1221/Strata) (TUI/API
+server) into `~/.local/share/strata` and runs its `setup.sh`. First run:
+creates the Python venv, installs dependencies, downloads the model, starts
+serving. Later runs (or re-runs to update): just pull + start.
+
+```bash
+strata-setup
+```
+
+The generic quadlet example for a fully containerized stack stays at
+`/usr/share/bluedev/quadlet/stratallm.container.example` if you prefer that
+shape:
 
 ```bash
 mkdir -p ~/.config/containers/systemd
