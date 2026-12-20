@@ -11,6 +11,10 @@
 # (see the header comment in recipes/recipe-media.yml).
 
 set -eoux pipefail
+trap 'echo "ERROR: zfs-install.sh failed at line ${LINENO} (exit ${?})" >&2' ERR
+
+echo "== inputs =="
+ls -la /tmp/kernel-rpms /tmp/zfs-rpms
 
 # Drop the stock kernel so only the ZFS-compatible one remains; its modules
 # directory and bootloader entries are removed with it.
@@ -21,10 +25,20 @@ rm -rf /usr/lib/modules
 
 # One transaction, kernel + ZFS together: the kmod's kernel-uname-r dependency
 # only depsolves when the matching kernel is part of the same transaction.
+echo "== installing kernel + ZFS =="
 dnf5 -y install /tmp/kernel-rpms/*.rpm /tmp/zfs-rpms/*.rpm
 
 # The kmod RPM filename pins the exact kernel it was built for.
-KERNEL=$(basename "$(find /tmp/zfs-rpms -maxdepth 1 -name 'kmod-zfs-*.rpm' | head -n 1)" | sed -E 's/^kmod-zfs-//; s/\.x86_64\.rpm$//')
+KMOD_RPM=$(find /tmp/zfs-rpms -maxdepth 1 -name 'kmod-zfs-*.rpm' | head -n 1)
+if [[ -z ${KMOD_RPM} ]]; then
+    echo "ERROR: no kmod-zfs-*.rpm found in /tmp/zfs-rpms" >&2
+    exit 1
+fi
+KERNEL=$(basename "${KMOD_RPM}" | sed -E 's/^kmod-zfs-//; s/\.(x86_64|aarch64)\.rpm$//')
+
+echo "== post-install state =="
+ls -la /usr/lib/modules || true
+
 if [[ ! -d "/usr/lib/modules/${KERNEL}" ]]; then
     echo "ERROR: kernel ${KERNEL} not present in /usr/lib/modules after install" >&2
     exit 1
