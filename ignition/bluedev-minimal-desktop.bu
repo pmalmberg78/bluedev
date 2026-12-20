@@ -1,0 +1,31 @@
+variant: fcos
+version: 1.5.0
+# First-boot provisioning for bluedev-minimal-desktop.
+#
+# FCOS has no user-creation installer (unlike Silverblue's Anaconda) — Ignition
+# is how machine-specific accounts get set up. Runs ONCE on first boot of the
+# base install; not on later `bootc switch` rebases.
+#
+# Compile:  butane --strict bluedev-minimal-desktop.bu > bluedev-minimal-desktop.ign
+# Install:  sudo coreos-installer install /dev/sdX -i bluedev-minimal-desktop.ign
+#
+# Alternative without Ignition: console-login as `core` (passwordless sudo),
+# then: sudo useradd -m -G wheel <you> && sudo passwd <you>
+
+passwd:
+  users:
+    - name: REPLACE_ME # your login name
+      groups:
+        - wheel # admin rights (needed for flatpak system setup, etc.)
+      # Console login needs a password hash — generate one with
+      # `openssl passwd -6` (or `mkpasswd -m sha-512`), never plaintext:
+      # password_hash: $6$REPLACE_WITH_HASH
+      ssh_authorized_keys:
+        - ssh-ed25519 AAAA...REPLACE_WITH_YOUR_KEY user@host
+
+storage:
+  files:
+    - path: /etc/hostname
+      mode: 0644
+      contents:
+        inline: bluedev-desktop-01 # REPLACE
