@@ -28,13 +28,14 @@ rm -rf /usr/lib/modules
 echo "== installing kernel + ZFS =="
 dnf5 -y install /tmp/kernel-rpms/*.rpm /tmp/zfs-rpms/*.rpm
 
-# The kmod RPM filename pins the exact kernel it was built for.
-KMOD_RPM=$(find /tmp/zfs-rpms -maxdepth 1 -name 'kmod-zfs-*.rpm' | head -n 1)
-if [[ -z ${KMOD_RPM} ]]; then
-    echo "ERROR: no kmod-zfs-*.rpm found in /tmp/zfs-rpms" >&2
+# Kernel version from the kernel-core RPM filename (the kmod filename also
+# embeds the ZFS release, so it can't be parsed for the kernel version).
+KC_RPM=$(find /tmp/kernel-rpms -maxdepth 1 -name 'kernel-core-*.rpm' | head -n 1)
+if [[ -z ${KC_RPM} ]]; then
+    echo "ERROR: no kernel-core-*.rpm found in /tmp/kernel-rpms" >&2
     exit 1
 fi
-KERNEL=$(basename "${KMOD_RPM}" | sed -E 's/^kmod-zfs-//; s/\.(x86_64|aarch64)\.rpm$//')
+KERNEL=$(basename "${KC_RPM}" | sed -E 's/^kernel-core-//; s/\.(x86_64|aarch64)\.rpm$//')
 
 echo "== post-install state =="
 ls -la /usr/lib/modules || true
