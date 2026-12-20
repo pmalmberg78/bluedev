@@ -6,7 +6,7 @@ description: Niri + DankMaterialShell desktop image on Fedora Silverblue
 
 # the base image to build on top of (FROM) and the version tag to use
 base-image: quay.io/fedora/fedora-silverblue
-image-version: "44" # pinned: matches the setup-niri.sh-validated F44 target (dms COPR chroot known-good); "latest" also available
+image-version: "45" # pinned: F45 (released 2026-11-03); dms COPR has F45 chroots; "latest" also available
 
 # module configuration, executed in order
 modules:

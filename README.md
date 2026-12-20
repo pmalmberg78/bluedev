@@ -30,6 +30,15 @@ To rebase an existing atomic Fedora installation to the latest build:
 
 The `latest` tag will automatically point to the latest build. That build will still always use the Fedora version specified in `recipe.yml`, so you won't get accidentally updated to the next major version.
 
+## Fedora CoreOS variants
+
+Two experimental CoreOS-based images are built from the same recipes directory:
+
+- **`bluedev-fcos`** — homelab/AI server on the [uCore](https://projectucore.org) base (ZFS, NFS server utilities, podman, distrobox baked in). After switching: create pools with writable mountpoints (`zpool create -m /var/tank tank /dev/sdX`), edit `/etc/exports.d/bluedev.exports`, then run `sudo bluedev-nfs-setup` once.
+- **`bluedev-fcos-desktop`** — minimal niri + DankMaterialShell desktop on stock Fedora CoreOS (AMD/Intel GPUs only). Run `/usr/local/bin/install-flatpaks.sh` once after install, same as the Silverblue images.
+
+Rebase with the same `bootc switch` flow as above, e.g. `bootc switch ghcr.io/pmalmberg78/bluedev-fcos:latest`.
+
 ## ISO
 
 If build on Fedora Atomic, you can generate an offline ISO with the instructions available [here](https://blue-build.org/how-to/generate-iso/#_top). These ISOs cannot unfortunately be distributed on GitHub for free due to large sizes, so for public projects something else has to be used for hosting.

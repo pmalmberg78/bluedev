@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+#
+# bluedev-nfs-setup — one-shot NFS server setup for bluedev-fcos.
+# Run ONCE as root after editing /etc/exports.d/bluedev.exports and creating
+# your zpools (pools need writable mountpoints: zpool create -m /var/tank ...).
+# Re-run after editing the exports file. Not part of image updates; the
+# exports, SELinux labels and firewall state all live in writable /etc.
+
+set -oue pipefail
+
+EXPORTS_FILE=/etc/exports.d/bluedev.exports
+
+# Active export lines only (skip comments and blanks)
+mapfile -t LINES < <(grep -Ev '^[[:space:]]*(#|$)' "$EXPORTS_FILE")
+if [ ${#LINES[@]} -eq 0 ]; then
+    echo "No active exports in $EXPORTS_FILE — edit it first (see commented example)." >&2
+    exit 1
+fi
+
+for line in "${LINES[@]}"; do
+    # First field is the exported path (options attach without a space)
+    path=${line%%[[:space:]]*}
+    if [ ! -d "$path" ]; then
+        echo "Export path $path does not exist — create the dataset first." >&2
+        exit 1
+    fi
+    # SELinux: label the export tree so nfsd can serve it
+    if command -v semanage >/dev/null 2>&1; then
+        semanage fcontext -a -t public_content_rw_t "${path}(/.*)?" 2>/dev/null ||
+            semanage fcontext -m -t public_content_rw_t "${path}(/.*)?"
+        restorecon -R "$path"
+    else
+        echo "WARNING: semanage not found; export may be blocked by SELinux." >&2
+    fi
+done
+
+exportfs -ra
+systemctl enable --now nfs-server
+
+# uCore ships firewalld; NFSv4 only needs service=nfs (2049/tcp)
+if systemctl is-active --quiet firewalld; then
+    firewall-cmd --permanent --add-service=nfs
+    firewall-cmd --reload
+fi
+
+echo "NFS server ready. Verify: exportfs -v"
+echo "ZFS reminders:  systemctl enable --now zfs-scrub-weekly@<pool>.timer"
+echo "               snapshots/replication: configure /etc/sanoid/sanoid.conf, then systemctl enable sanoid.timer"

@@ -1,0 +1,28 @@
+# Example quadlet for an LLM stack (e.g. stratallm) on bluedev-fcos.
+# uCore ships podman + podman-compose; quadlet .container units are the
+# systemd-native way to run containers.
+#
+# Install: copy to ~/.config/containers/systemd/stratallm.container,
+# adjust Image/ports/volumes, then:
+#   systemctl --user daemon-reload
+#   systemctl --user start stratallm
+#
+# Notes:
+#   - ZFS data lives under /var (immutable /), e.g. /var/tank/models
+#   - :Z on the volume lets SELinux relabel it for the container mount
+
+[Unit]
+Description=stratallm LLM server
+
+[Container]
+Image=ghcr.io/EXAMPLE/stratallm:latest
+ContainerName=stratallm
+PublishPort=127.0.0.1:8080:8080
+Volume=/var/tank/models:/models:Z
+AutoUpdate=registry
+
+[Service]
+TimeoutStartSec=90
+
+[Install]
+WantedBy=default.target

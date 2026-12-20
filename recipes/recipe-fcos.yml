@@ -1,0 +1,38 @@
+---
+# yaml-language-server: $schema=https://schema.blue-build.org/recipe-v1.json
+# image will be published to ghcr.io/pmalmberg78/bluedev-fcos
+name: bluedev-fcos
+description: "Fedora CoreOS homelab/AI server image (uCore base: ZFS, NFS, podman baked in)"
+
+# uCore = ublue-os Fedora CoreOS server images. Every current image ships the
+# ZFS driver + tools, and `ucore` adds NFS server utilities, distrobox,
+# firewalld, cockpit and sanoid/syncoid deps. The images are bootc-based
+# (they pass `bootc container lint`), so BlueBuild layers on top cleanly.
+# Streams: stable/testing/lts; no Fedora-major-only tags exist upstream.
+base-image: ghcr.io/ublue-os/ucore
+image-version: stable
+
+modules:
+  # Baked-in server config: ZFS module autoload, NFS exports template,
+  # quadlet example for the LLM stack. Runtime helpers go to /usr/local/bin.
+  - type: files
+    files:
+      - source: fcos-system
+        destination: / # copies files/fcos-system/* into the image root
+      - source: fcos-scripts
+        destination: /usr/local/bin # bluedev-nfs-setup; run once after editing exports
+
+  # No dnf module needed: nfs-utils, distrobox, zfs tools, podman-compose,
+  # firewalld and cockpit are already baked into the uCore base image.
+
+  # Post-install (once per machine, documented here so it travels with the recipe):
+  #   1. ZFS: modules load at boot via /etc/modules-load.d/zfs.conf. Create pools
+  #      with writable mountpoints (immutable /):  zpool create -m /var/tank tank /dev/sdX
+  #      Scrubs:  systemctl enable --now zfs-scrub-weekly@tank.timer
+  #   2. NFS: edit /etc/exports.d/bluedev.exports, then  sudo bluedev-nfs-setup
+  #      (labels export trees for SELinux, exportfs -ra, enables nfs-server,
+  #      opens the firewalld nfs service).
+  #   3. LLM stack: copy /usr/share/bluedev/quadlet/stratallm.container.example
+  #      to ~/.config/containers/systemd/ and adjust (rootless quadlet unit).
+
+  - type: signing # this sets up the proper policy & signing files for signed images to work fully

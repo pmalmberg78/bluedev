@@ -1,0 +1,14 @@
+# /etc/exports.d/bluedev.exports — NFS exports for bluedev-fcos.
+#
+# Edit this file, then run:  sudo bluedev-nfs-setup
+# (labels the export trees for SELinux, runs exportfs -ra, enables
+#  nfs-server, and opens the firewalld "nfs" service — NFSv4 only needs
+#  port 2049; rpc-bind/mountd are not required.)
+#
+# Format reminders (exports(5)):
+#   - options go in parentheses with NO space before them
+#   - use a subnet, not *, so sec=sys UID/GIDs stay inside your LAN
+#   - ZFS datasets must live under /var (immutable /), e.g. /var/tank/...
+#
+# Example:
+#/var/tank/data  192.168.1.0/24(rw,sync,no_subtree_check)
