@@ -1,0 +1,79 @@
+---
+# yaml-language-server: $schema=https://schema.blue-build.org/recipe-v1.json
+# image will be published to ghcr.io/pmalmberg78/bluedev-media
+# Media-machine desktop: same niri + DankMaterialShell setup as bluedev
+# (recipe.yml), plus ZFS support baked into the image.
+#
+# Why this is more work than it looks: uBlue dropped ZFS from all Fedora 45
+# based images (ublue-os/aurora#1765) because the out-of-tree ZFS module lags
+# Fedora's fast kernel cadence, and holding kernels back for ZFS means shipping
+# stale security fixes. Their ZFS never lived in the base image anyway — it
+# comes from the ublue-os/akmods-zfs layer, which is only built for the
+# CoreOS-stable kernel stream. So this recipe keeps the stock Silverblue base
+# but swaps the kernel at build time:
+#   1. install uBlue's CoreOS-stable kernel (akmods:coreos-stable-45)
+#   2. install the prebuilt ZFS kmod + userspace for exactly that kernel
+#      (akmods-zfs:coreos-stable-45, currently kernel 7.3.9-300.fc45 / ZFS 2.4.5)
+# If OpenZFS ever lags behind a new kernel, akmods-zfs simply stops getting new
+# builds and this image keeps shipping the last working kernel+kmod pair — the
+# "update delay" is the price of ZFS here, by design. See also
+# https://github.com/renner0e/aurora-zfs-example (the approach uBlue points to).
+# NOTE: BlueBuild's native akmods module cannot install zfs yet
+# (blue-build/modules#565), hence the manual containerfile steps.
+name: bluedev-media
+description: Niri + DankMaterialShell desktop image on Fedora Silverblue with ZFS (media machine)
+
+# the base image to build on top of (FROM) and the version tag to use
+base-image: quay.io/fedora/fedora-silverblue
+image-version: "45" # pinned: F45 (released 2026-11-03); dms COPR has F45 chroots; "latest" also available
+
+# module configuration, executed in order
+modules:
+  # Baked-in config: files/system/etc/dms/cli-policy.json -> /etc/dms/cli-policy.json
+  # (DankMaterialShell immutable-system policy override so `dms setup` is allowed;
+  #  it only writes to /etc and ~/.config, both writable on this image)
+  - type: files
+    files:
+      - source: system
+        destination: / # copies files/system/* into your image's root folder /
+      - source: scripts
+        destination: /usr/local/bin # host-side helpers; install-flatpaks.sh is run once after install
+      - source: media-system
+        destination: / # files/media-system/* -> image root (etc/modules-load.d/zfs.conf: autoload ZFS at boot)
+
+  - type: dnf
+    repos:
+      copr:
+        - avengemedia/dms # dms shell; its COPR repo pulls the avengemedia/danklinux dependency
+    install:
+      packages:
+        - niri # scrollable-tiling Wayland compositor (official Fedora repo, no COPR needed)
+        - dms # DankMaterialShell bar/launcher/lock screen
+        - wl-clipboard # terminal<->GUI clipboard access
+        - distrobox # podman-based container dev environments (state lives in writable /var)
+    remove:
+      packages:
+        - firefox
+        - firefox-langpacks # replaced by the flatpak installed via /usr/local/bin/install-flatpaks.sh
+
+  # ZFS: bind-mount the CoreOS-stable kernel RPMs + prebuilt ZFS RPMs from
+  # uBlue's akmods images and install them into the image (see
+  # containerfiles/media-zfs/Containerfile + files/media-scripts/zfs-install.sh).
+  - type: containerfile
+    containerfiles:
+      - media-zfs
+
+  # Regenerate initramfs for the swapped kernel (must run after the kernel swap)
+  - type: initramfs
+
+  # Post-install notes (once per machine):
+  #   1. ZFS: module autoloads at boot via /etc/modules-load.d/zfs.conf.
+  #      Create pools with writable mountpoints (immutable /):
+  #        zpool create -m /var/tank tank /dev/sdX
+  #      Scrubs: systemctl enable --now zfs-scrub-weekly@tank.timer
+  #   2. Flatpaks: run /usr/local/bin/install-flatpaks.sh once (same as bluedev).
+  #   3. Secure Boot: the ZFS kmod is signed with uBlue's key — enroll the
+  #      uBlue MOK key once on the machine (see ublue-os/akmods README), or
+  #      run with Secure Boot disabled.
+
+  - type: signing # this sets up the proper policy & signing files for signed images to work fully

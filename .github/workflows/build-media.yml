@@ -1,0 +1,54 @@
+name: bluebuild-media
+on:
+  schedule:
+    - cron:
+        "00 06 * * *" # build at 06:00 UTC every day
+        # (20 minutes after last ublue images start building)
+  push:
+    paths:
+      # only rebuild when this recipe's inputs change (shared desktop files
+      # included; the ZFS machinery lives in containerfiles/ + media-* dirs)
+      - "recipes/recipe-media.yml"
+      - "containerfiles/media-zfs/**"
+      - "files/media-system/**"
+      - "files/media-scripts/**"
+      - "files/system/**"
+      - "files/scripts/**"
+      - "cosign.pub"
+      - ".github/workflows/build-media.yml"
+  pull_request:
+    paths:
+      - "recipes/recipe-media.yml"
+      - "containerfiles/media-zfs/**"
+      - "files/media-system/**"
+      - "files/media-scripts/**"
+      - "files/system/**"
+      - "files/scripts/**"
+      - "cosign.pub"
+      - ".github/workflows/build-media.yml"
+  workflow_dispatch: # allow manually triggering builds
+jobs:
+  bluebuild:
+    name: Build Custom Image
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    strategy:
+      fail-fast: false # stop GH from cancelling all matrix builds if one fails
+      matrix:
+        recipe:
+          - recipe-media.yml
+    steps:
+      # the build is fully handled by the reusable github action
+      - name: Build Custom Image
+        uses: blue-build/github-action@v1.14.2
+        with:
+          recipe: ${{ matrix.recipe }}
+          cosign_private_key: ${{ secrets.SIGNING_SECRET }}
+          registry_token: ${{ github.token }}
+          pr_event_number: ${{ github.event.number }}
+
+          # enabled by default, disable if your image is small and you want faster builds
+          maximize_build_space: true

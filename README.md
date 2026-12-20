@@ -41,6 +41,10 @@ Rebase with the same `bootc switch` flow as above, e.g. `bootc switch ghcr.io/pm
 
 Full step-by-step install guide for the server image (live ISO + Ignition + rebase + ZFS/NFS setup): [README-server.md](README-server.md).
 
+## bluedev-media (Silverblue + ZFS)
+
+- **`bluedev-media`** — the bluedev desktop (niri + DankMaterialShell) with ZFS support baked in, for the media machine. uBlue dropped ZFS from all Fedora 45-based images (out-of-tree ZFS modules vs. Fedora's kernel cadence — [ublue-os/aurora#1765](https://github.com/ublue-os/aurora/issues/1765)), so this image keeps the stock Silverblue base but swaps the kernel at build time for uBlue's CoreOS-stable kernel + matching prebuilt ZFS kmod (from their `akmods`/`akmods-zfs` images). Kernel updates are therefore gated on OpenZFS support — by design. Rebase with `bootc switch ghcr.io/pmalmberg78/bluedev-media:latest`, run `/usr/local/bin/install-flatpaks.sh` once, then create pools manually (`zpool create -m /var/tank tank /dev/sdX`). Secure Boot machines need uBlue's MOK key enrolled once (see [ublue-os/akmods](https://github.com/ublue-os/akmods)).
+
 ### First-boot config (Ignition)
 
 `ignition/bluedev-server.bu` is a Butane template for machine-specific first-boot setup (SSH keys for the `core` user, hostname). Ignition runs **once, on the first boot of a fresh install** — it does not run on `bootc switch` rebases:

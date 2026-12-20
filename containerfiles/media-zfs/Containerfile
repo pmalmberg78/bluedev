@@ -1,0 +1,12 @@
+# Bake uBlue's prebuilt ZFS into the image (invoked by recipe-media.yml's
+# containerfile module). Mirrors renner0e/aurora-zfs-example, adapted to
+# BlueBuild: the RPMs are bind-mounted into a single RUN (never committed to
+# a layer) and installed by files/media-scripts/zfs-install.sh.
+#
+# - akmods:coreos-stable-45        -> /kernel-rpms      (CoreOS-stable kernel,
+#                                                        the only kernel the ZFS kmod targets)
+# - akmods-zfs:coreos-stable-45    -> /rpms/kmods/zfs   (kmod-zfs + libzfs/libzpool/... + zfs CLI)
+COPY files/media-scripts/zfs-install.sh /tmp/zfs-install.sh
+RUN --mount=type=bind,from=ghcr.io/ublue-os/akmods:coreos-stable-45,source=/kernel-rpms,target=/tmp/kernel-rpms \
+    --mount=type=bind,from=ghcr.io/ublue-os/akmods-zfs:coreos-stable-45,source=/rpms/kmods/zfs,target=/tmp/zfs-rpms \
+    bash /tmp/zfs-install.sh
