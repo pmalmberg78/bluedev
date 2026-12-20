@@ -5,10 +5,23 @@ on:
         "00 06 * * *" # build at 06:00 UTC every day
         # (20 minutes after last ublue images start building)
   push:
-    paths-ignore: # don't rebuild if only documentation has changed
-      - "**.md"
-
+    paths:
+      # only rebuild the Silverblue recipes when their inputs change;
+      # FCOS variants have their own workflows (build-fcos*.yml)
+      - "recipes/recipe.yml"
+      - "recipes/recipe-nvidia.yml"
+      - "files/system/**"
+      - "files/scripts/**"
+      - "cosign.pub"
+      - ".github/workflows/build.yml"
   pull_request:
+    paths:
+      - "recipes/recipe.yml"
+      - "recipes/recipe-nvidia.yml"
+      - "files/system/**"
+      - "files/scripts/**"
+      - "cosign.pub"
+      - ".github/workflows/build.yml"
   workflow_dispatch: # allow manually triggering builds
 concurrency:
   # only run one build at a time
@@ -29,8 +42,6 @@ jobs:
           # !! Add your recipes here
           - recipe.yml
           - recipe-nvidia.yml
-          - recipe-fcos.yml
-          - recipe-fcos-desktop.yml
     steps:
       # the build is fully handled by the reusable github action
       - name: Build Custom Image
