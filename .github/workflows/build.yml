@@ -7,7 +7,8 @@ on:
   push:
     paths:
       # only rebuild the Silverblue recipes when their inputs change;
-      # FCOS variants have their own workflows (build-fcos*.yml)
+      # FCOS variants have their own workflows (build-server.yml,
+      # build-minimal-desktop.yml)
       - "recipes/recipe.yml"
       - "recipes/recipe-nvidia.yml"
       - "files/system/**"
