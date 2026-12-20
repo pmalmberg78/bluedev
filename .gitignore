@@ -3,3 +3,6 @@ cosign.private
 /Containerfile
 *.iso
 *.iso-CHECKSUM
+# local Ignition configs (real keys/hostname) — keep out of git
+ignition/*.ign
+*.local.bu
