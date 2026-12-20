@@ -39,6 +39,8 @@ Two experimental CoreOS-based images are built from the same recipes directory:
 
 Rebase with the same `bootc switch` flow as above, e.g. `bootc switch ghcr.io/pmalmberg78/bluedev-server:latest`.
 
+Full step-by-step install guide for the server image (live ISO + Ignition + rebase + ZFS/NFS setup): [README-server.md](README-server.md).
+
 ### First-boot config (Ignition)
 
 `ignition/bluedev-server.bu` is a Butane template for machine-specific first-boot setup (SSH keys for the `core` user, hostname). Ignition runs **once, on the first boot of a fresh install** — it does not run on `bootc switch` rebases:
