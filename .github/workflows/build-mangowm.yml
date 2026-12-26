@@ -1,0 +1,44 @@
+name: bluebuild-mangowm
+on:
+  schedule:
+    - cron: "00 06 * * 0" # build at 06:00 UTC every Sunday
+  push:
+    paths:
+      - "recipes/recipe-mangowm.yml"
+      - "files/system/**"
+      - "files/scripts/**"
+      - "cosign.pub"
+      - ".github/workflows/build-mangowm.yml"
+  pull_request:
+    paths:
+      - "recipes/recipe-mangowm.yml"
+      - "files/system/**"
+      - "files/scripts/**"
+      - "cosign.pub"
+      - ".github/workflows/build-mangowm.yml"
+  workflow_dispatch: # allow manually triggering builds
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref || github.run_id }}
+  cancel-in-progress: true
+jobs:
+  bluebuild:
+    name: Build Custom Image
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    strategy:
+      fail-fast: false
+      matrix:
+        recipe:
+          - recipe-mangowm.yml
+    steps:
+      - name: Build Custom Image
+        uses: blue-build/github-action@v1.14.2
+        with:
+          recipe: ${{ matrix.recipe }}
+          cosign_private_key: ${{ secrets.SIGNING_SECRET }}
+          registry_token: ${{ github.token }}
+          pr_event_number: ${{ github.event.number }}
+          maximize_build_space: true

@@ -1,0 +1,55 @@
+---
+# yaml-language-server: $schema=https://schema.blue-build.org/recipe-v1.json
+# image will be published to ghcr.io/pmalmberg78/bluedev-mangowm
+# Experimental mangoWM variant: DMS/DUX stays, while the compositor changes
+# from niri to mangoWM so each tag can use either scroller or tile layout.
+name: bluedev-mangowm
+description: mangoWM + Dux Modular Shell desktop image on Fedora Silverblue
+
+# Keep this variant pinned to the same Fedora major as the stable Niri image.
+base-image: quay.io/fedora/fedora-silverblue
+image-version: "45"
+
+modules:
+  # Baked-in DMS immutable-system policy and host-side helpers.
+  - type: files
+    files:
+      - source: system
+        destination: / # copies files/system/* into the image root
+      - source: scripts
+        destination: /usr/local/bin # host-side helpers; install-flatpaks.sh is run once after install
+
+  - type: dnf
+    repos:
+      # Remove the build-time COPR definitions after installing the packages.
+      cleanup: true
+      copr:
+        # DMS 2.2 moved from avengemedia to duxlabs. dux-repo supplies
+        # dux-qt-runtime, which the current dms package requires. These COPRs
+        # are needed while building the image, not by users of the finished image.
+        - duxlabs/dms
+        - duxlabs/dux-repo
+    install:
+      packages:
+        # Fedora's official mango package provides the compositor, session
+        # target, and portal configuration; mango-contrib provides mmsg.
+        - mango
+        - mango-contrib
+        - dms # Dux Modular Shell (DMS), retaining the existing shell
+        - wl-clipboard # terminal<->GUI clipboard access
+        - distrobox # podman-based container dev environments
+        # Mango uses the wlr portal for screen capture and GTK for file pickers.
+        # rofi supplies the wlr screen/window picker.
+        - xdg-desktop-portal
+        - xdg-desktop-portal-gtk
+        - xdg-desktop-portal-wlr
+        - rofi
+        - polkit # session permission handling; DMS also provides its own agent
+    remove:
+      packages:
+        - firefox
+        - firefox-langpacks # replaced by the flatpak installed via /usr/local/bin/install-flatpaks.sh
+
+  # Flatpak setup is intentionally post-install, like the Niri recipes.
+
+  - type: signing # this sets up the proper policy & signing files for signed images to work fully
