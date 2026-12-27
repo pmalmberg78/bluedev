@@ -33,6 +33,9 @@ modules:
   # or Secure Boot disabled — same requirement as the old rpm-ostree layering flow.
   - type: akmods
     nvidia-driver: nvidia-open
+    env:
+      # Avoid 32-bit Mesa packages conflicting with the base's x86_64 versions.
+      MULTILIB: "0"
 
   # Flatpak: no module needed — ublue bases ship with the system Flathub remote
   # configured; apps are installed once per machine via
