@@ -22,13 +22,11 @@ modules:
         destination: /
       - source: scripts
         destination: /usr/local/bin # host-side helpers; install-flatpaks.sh is run once after install
-  
+
   # base packages
   - from-file: modules/niri-base.yml
-
   # dev env
   - from-file: modules/devel-base.yml
-
   # NVIDIA kernel driver built at image-build time (ublue-os/akmods).
   # RTX 2060 = Turing -> the open kernel module flavour is the preferred option.
   # Secure Boot: the module still needs a MOK enrollment on the host (one-time),
