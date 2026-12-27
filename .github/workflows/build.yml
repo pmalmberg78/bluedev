@@ -20,6 +20,7 @@ on:
     paths:
       - "recipes/recipe.yml"
       - "recipes/recipe-nvidia.yml"
+      - "recipes/modules/**"
       - "files/system/**"
       - "files/scripts/**"
       - "cosign.pub"

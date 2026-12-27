@@ -19,6 +19,7 @@ on:
       - ".github/workflows/build-media.yml"
   pull_request:
     paths:
+      - "recipes/modules/**"
       - "recipes/recipe-media.yml"
       - "containerfiles/media-zfs/**"
       - "files/media-system/**"

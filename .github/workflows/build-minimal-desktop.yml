@@ -18,6 +18,7 @@ on:
   pull_request:
     paths:
       - "recipes/recipe-minimal-desktop.yml"
+      - "recipes/modules/**"
       - "files/system/**"
       - "files/scripts/**"
       - "cosign.pub"
