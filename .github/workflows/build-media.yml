@@ -4,19 +4,20 @@ on:
     - cron:
         "00 06 * * 0" # build at 06:00 UTC every Sunday
         # (20 minutes after last ublue images start building)
-  push:
-    paths:
+  workflow_dispatch:
+#  push:
+#    paths:
       # only rebuild when this recipe's inputs change (shared desktop files
       # included; the ZFS machinery lives in containerfiles/ + media-* dirs)
-      - "recipes/recipe-media.yml"
-      - "recipes/modules/**"
-      - "containerfiles/media-zfs/**"
-      - "files/media-system/**"
-      - "files/media-scripts/**"
-      - "files/system/**"
-      - "files/scripts/**"
-      - "cosign.pub"
-      - ".github/workflows/build-media.yml"
+#      - "recipes/recipe-media.yml"
+#      - "recipes/modules/**"
+#      - "containerfiles/media-zfs/**"
+#      - "files/media-system/**"
+#      - "files/media-scripts/**"
+#      - "files/system/**"
+#      - "files/scripts/**"
+#      - "cosign.pub"
+#      - ".github/workflows/build-media.yml"
   pull_request:
     paths:
       - "recipes/modules/**"

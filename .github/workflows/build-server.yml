@@ -4,14 +4,15 @@ on:
     - cron:
         "00 06 * * 0" # build at 06:00 UTC every Sunday
         # (20 minutes after last ublue images start building)
-  push:
-    paths:
-      # only rebuild when this recipe's inputs change
-      - "recipes/recipe-server.yml"
-      - "files/server-system/**"
-      - "files/server-scripts/**"
-      - "cosign.pub"
-      - ".github/workflows/build-server.yml"
+  workflow_dispatch:
+#  push:
+#    paths:
+#      # only rebuild when this recipe's inputs change
+#      - "recipes/recipe-server.yml"
+#      - "files/server-system/**"
+#      - "files/server-scripts/**"
+#      - "cosign.pub"
+#      - ".github/workflows/build-server.yml"
   pull_request:
     paths:
       - "recipes/recipe-server.yml"
