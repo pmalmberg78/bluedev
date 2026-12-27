@@ -7,7 +7,7 @@
 # prebuilt driver RPMs + bootc kargs (nouveau blacklist, nvidia-drm.modeset)
 # into the image, so no rpm-ostree layering dance on the host.
 name: bluedev-nvidia
-description: Niri + DankMaterialShell desktop image with NVIDIA drivers (Universal Blue Silverblue)
+description: Niri + Dux Modular Shell desktop image with NVIDIA drivers (Universal Blue Silverblue)
 
 # the base image to build on top of (FROM) and the version tag to use
 base-image: ghcr.io/ublue-os/silverblue-main
@@ -22,23 +22,12 @@ modules:
         destination: /
       - source: scripts
         destination: /usr/local/bin # host-side helpers; install-flatpaks.sh is run once after install
+  
+  # base packages
+  - from-file: modules/niri-base.yml
 
-  - type: dnf
-    repos:
-      copr:
-        - avengemedia/dms
-    install:
-      packages:
-        - niri
-        - dms
-        - wl-clipboard
-        - distrobox
-        - podman
-        - podman-compose
-    remove:
-      packages:
-        - firefox
-        - firefox-langpacks
+  # dev env
+  - from-file: modules/devel-base.yml
 
   # NVIDIA kernel driver built at image-build time (ublue-os/akmods).
   # RTX 2060 = Turing -> the open kernel module flavour is the preferred option.

@@ -9,6 +9,7 @@ on:
       # only rebuild when this recipe's inputs change (shared desktop files
       # included; the ZFS machinery lives in containerfiles/ + media-* dirs)
       - "recipes/recipe-media.yml"
+      - "recipes/modules/**"
       - "containerfiles/media-zfs/**"
       - "files/media-system/**"
       - "files/media-scripts/**"

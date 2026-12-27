@@ -24,11 +24,9 @@ modules:
       # Remove the build-time COPR definitions after installing the packages.
       cleanup: true
       copr:
-        # DMS 2.2 moved from avengemedia to duxlabs. dux-repo supplies
-        # dux-qt-runtime, which the current dms package requires. These COPRs
-        # are needed while building the image, not by users of the finished image.
+        # DMS 2.2 moved from avengemedia to duxlabs. The DMS COPR enables
+        # dux-repo automatically as a runtime dependency for dux-qt-runtime.
         - duxlabs/dms
-        - duxlabs/dux-repo
     install:
       packages:
         # Fedora's official mango package provides the compositor, session

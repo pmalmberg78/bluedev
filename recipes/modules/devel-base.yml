@@ -1,0 +1,9 @@
+---
+# yaml-language-server: $schema=https://schema.blue-build.org/module-v1.json
+type: dnf
+install:
+  packages:
+    - distrobox # podman-based container dev environments (state lives in writable /var)
+    - podman
+    - podman-compose
+    - nano

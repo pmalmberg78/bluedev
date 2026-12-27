@@ -41,20 +41,7 @@ modules:
       - source: media-system
         destination: / # files/media-system/* -> image root (etc/modules-load.d/zfs.conf: autoload ZFS at boot)
 
-  - type: dnf
-    repos:
-      copr:
-        - avengemedia/dms # dms shell; its COPR repo pulls the avengemedia/danklinux dependency
-    install:
-      packages:
-        - niri # scrollable-tiling Wayland compositor (official Fedora repo, no COPR needed)
-        - dms # DankMaterialShell bar/launcher/lock screen
-        - wl-clipboard # terminal<->GUI clipboard access
-        - distrobox # podman-based container dev environments (state lives in writable /var)
-    remove:
-      packages:
-        - firefox
-        - firefox-langpacks # replaced by the flatpak installed via /usr/local/bin/install-flatpaks.sh
+  - from-file: modules/niri-base.yml
 
   # ZFS: bind-mount the CoreOS-stable kernel RPMs + prebuilt ZFS RPMs from
   # uBlue's akmods images and install them into the image (see

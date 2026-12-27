@@ -10,6 +10,7 @@ on:
       # files/scripts are shared with the Silverblue recipes (build.yml), so
       # changes there rebuild both — that's intended
       - "recipes/recipe-minimal-desktop.yml"
+      - "recipes/modules/**"
       - "files/system/**"
       - "files/scripts/**"
       - "cosign.pub"

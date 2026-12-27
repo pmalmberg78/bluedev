@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=https://schema.blue-build.org/recipe-v1.json
 # image will be published to ghcr.io/pmalmberg78/bluedev
 name: bluedev
-description: Niri + DankMaterialShell desktop image on Fedora Silverblue
+description: Niri + Dux Modular Shell desktop image on Fedora Silverblue
 
 # the base image to build on top of (FROM) and the version tag to use
 base-image: quay.io/fedora/fedora-silverblue
@@ -20,21 +20,8 @@ modules:
       - source: scripts
         destination: /usr/local/bin # host-side helpers; install-flatpaks.sh is run once after install
 
-  - type: dnf
-    repos:
-      copr:
-        - avengemedia/dms # dms shell; its COPR repo pulls the avengemedia/danklinux dependency
-    install:
-      packages:
-        - niri # scrollable-tiling Wayland compositor (official Fedora repo, no COPR needed)
-        - dms # DankMaterialShell bar/launcher/lock screen
-        - wl-clipboard # terminal<->GUI clipboard access
-        - distrobox # podman-based container dev environments (state lives in writable /var)
-    remove:
-      packages:
-        - firefox
-        - firefox-langpacks # replaced by the flatpak installed via /usr/local/bin/install-flatpaks.sh
-
+  - from-file: modules/niri-base.yml
+  - from-file: modules/devel-base.yml
   # Flatpak: runtime ships in the Silverblue base; official Fedora images do
   # NOT preconfigure Flathub, so /usr/local/bin/install-flatpaks.sh adds the
   # remote and installs apps once per machine (post-install, not on updates).
