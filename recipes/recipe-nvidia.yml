@@ -11,7 +11,9 @@ description: Niri + Dux Modular Shell desktop image with NVIDIA drivers (Univers
 
 # the base image to build on top of (FROM) and the version tag to use
 base-image: ghcr.io/ublue-os/silverblue-main
-image-version: latest # You can pin to a specific Fedora major version as well (e.g. "44")
+# Pin the 2026-12-23 base (kernel 7.3.10-300.fc45.x86_64). "latest" can move
+# independently of the akmods images and recreate a kernel/initramfs mismatch.
+image-version: "45-20261223"
 
 # module configuration, executed in order
 modules:
@@ -27,15 +29,36 @@ modules:
   - from-file: modules/niri-base.yml
   # dev env
   - from-file: modules/devel-base.yml
-  # NVIDIA kernel driver built at image-build time (ublue-os/akmods).
+  # NVIDIA kernel driver from a kernel-matched, digest-pinned akmods image.
+  # The built-in akmods module follows moving main-45 tags independently; on
+  # 2026-12-27 those resolved to 7.3.10 (common) and 7.3.11 (NVIDIA), which
+  # produced the boot failure. The pinned Containerfile uses the matching
+  # 7.3.10 NVIDIA image and refuses to install if the kernel versions differ.
   # RTX 2060 = Turing -> the open kernel module flavour is the preferred option.
-  # Secure Boot: the module still needs a MOK enrollment on the host (one-time),
+  # Secure Boot: the driver still needs a MOK enrollment on the host (one-time),
   # or Secure Boot disabled — same requirement as the old rpm-ostree layering flow.
-  - type: akmods
-    nvidia-driver: nvidia-open
-    env:
-      # Avoid 32-bit Mesa packages conflicting with the base's x86_64 versions.
-      MULTILIB: "0"
+  - type: containerfile
+    containerfiles:
+      - nvidia
+
+  - type: kargs
+    kargs:
+      - rd.driver.blacklist=nouveau
+      - modprobe.blacklist=nouveau
+      - nvidia-drm.modeset=1
+      - initcall_blacklist=simpledrm_platform_driver_init
+
+  # The NVIDIA installer changes dracut configuration, so regenerate after it.
+  - type: initramfs
+
+  # Fail the build rather than publishing an image with an incomplete boot pair.
+  - type: script
+    snippets:
+      - |
+        set -euo pipefail
+        mapfile -t kernels < <(rpm -q --queryformat '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel-core)
+        [[ "${#kernels[@]}" -eq 1 ]]
+        test -s "/usr/lib/modules/${kernels[0]}/initramfs.img"
 
   # Flatpak: no module needed — ublue bases ship with the system Flathub remote
   # configured; apps are installed once per machine via

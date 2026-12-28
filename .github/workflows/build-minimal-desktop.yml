@@ -4,7 +4,6 @@ on:
     - cron:
         "00 06 * * 0" # build at 06:00 UTC every Sunday
         # (20 minutes after last ublue images start building)
-  workflow_dispatch:
 #  push:
 #    paths:
       # only rebuild when this recipe's inputs change; note files/system and

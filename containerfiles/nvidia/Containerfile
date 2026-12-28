@@ -1,0 +1,6 @@
+# Install NVIDIA from the immutable akmods manifest for the same kernel as
+# recipes/recipe-nvidia.yml's pinned 45-20261223 base (7.3.10-300.fc45).
+# The digest prevents the moving main-45 tag from selecting a different kernel.
+COPY containerfiles/nvidia/install-nvidia.sh /tmp/install-nvidia.sh
+RUN --mount=type=bind,from=ghcr.io/ublue-os/akmods-nvidia-open@sha256:1d8cd4422fab6935391589ca7c0c876630e540aab86128346e4eb5d05648aa3a,source=/rpms,target=/tmp/akmods-rpms,ro \
+    bash /tmp/install-nvidia.sh
