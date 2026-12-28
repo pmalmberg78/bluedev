@@ -10,6 +10,15 @@ install:
     - niri # scrollable-tiling Wayland compositor (official Fedora repo, no COPR needed)
     - dms # Dux Modular Shell; pulls dux-qt-runtime from dux-repo
     - wl-clipboard # terminal<->GUI clipboard access
+    - zsh
+    - fzf
+    - ufw
+    - zoxide
+    - piper
+    - libratbag-ratbagd
+    - openvpn
+    - stow
+    - gutenprint-cups # printer drivers Canon, Epson & HP
 remove:
   packages:
     - firefox

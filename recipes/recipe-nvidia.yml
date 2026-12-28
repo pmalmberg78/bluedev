@@ -47,6 +47,9 @@ modules:
       - modprobe.blacklist=nouveau
       - nvidia-drm.modeset=1
       - initcall_blacklist=simpledrm_platform_driver_init
+      # Razer Blade can report the lid as closed after resume, causing logind
+      # to suspend again. Force an initial open state to prevent that loop.
+      - button.lid_init_state=open
 
   # The NVIDIA installer changes dracut configuration, so regenerate after it.
   - type: initramfs
