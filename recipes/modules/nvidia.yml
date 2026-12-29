@@ -25,14 +25,14 @@ modules:
       # to suspend again. Force an initial open state to prevent that loop.
       - button.lid_init_state=open
 
-  - type: script
-    snippets:
-      - cp /usr/lib/modprobe.d/nvidia-modeset.conf /etc/modprobe.d/nvidia-modeset.conf
-      - sed -i 's/omit_drivers/force_drivers/g' /usr/lib/dracut/dracut.conf.d/99-nvidia.conf
-      - sed -i 's/ nvidia / i915 amdgpu nvidia /g' /usr/lib/dracut/dracut.conf.d/99-nvidia.conf
+#  - type: script
+#    snippets:
+#      - cp /usr/lib/modprobe.d/nvidia-modeset.conf /etc/modprobe.d/nvidia-modeset.conf
+#      - sed -i 's/omit_drivers/force_drivers/g' /usr/lib/dracut/dracut.conf.d/99-nvidia.conf
+#      - sed -i 's/ nvidia / i915 amdgpu nvidia /g' /usr/lib/dracut/dracut.conf.d/99-nvidia.conf
 
   # The NVIDIA installer changes dracut configuration, so regenerate after it.
-#  - type: initramfs
+  - type: initramfs
   # Fail the build rather than publishing an image with an incomplete boot pair.
   - type: script
     snippets:
