@@ -14,6 +14,7 @@ base-image: ghcr.io/blue-build/base-images/fedora-base-nvidia
 # Pin the 2026-12-23 base (kernel 7.3.10-300.fc45.x86_64). "latest" can move
 # independently of the akmods images and recreate a kernel/initramfs mismatch.
 #image-version: "45-20261223"
+image-version: "45"
 
 # module configuration, executed in order
 modules:
@@ -29,7 +30,7 @@ modules:
   - from-file: modules/niri-base.yml
   # dev env
   - from-file: modules/devel-base.yml
- # - from-file: modules/nvidia.yml
+# - from-file: modules/nvidia.yml
 
   - type: os-release
     properties:
