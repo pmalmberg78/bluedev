@@ -10,9 +10,7 @@ on:
       # FCOS variants have their own workflows (build-server.yml,
       # build-minimal-desktop.yml)
       - "recipes/recipe.yml"
-      - "recipes/recipe-nvidia.yml"
       - "recipes/modules/**"
-      - "containerfiles/nvidia/**"
       - "files/system/**"
       - "files/scripts/**"
       - "cosign.pub"
@@ -20,9 +18,7 @@ on:
   pull_request:
     paths:
       - "recipes/recipe.yml"
-      - "recipes/recipe-nvidia.yml"
       - "recipes/modules/**"
-      - "containerfiles/nvidia/**"
       - "files/system/**"
       - "files/scripts/**"
       - "cosign.pub"

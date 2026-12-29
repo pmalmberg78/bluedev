@@ -9,24 +9,22 @@ on:
       # only rebuild the Silverblue recipes when their inputs change;
       # FCOS variants have their own workflows (build-server.yml,
       # build-minimal-desktop.yml)
-      - "recipes/recipe.yml"
       - "recipes/recipe-nvidia.yml"
       - "recipes/modules/**"
       - "containerfiles/nvidia/**"
       - "files/system/**"
       - "files/scripts/**"
       - "cosign.pub"
-      - ".github/workflows/build.yml"
+      - ".github/workflows/build-nvidia.yml"
   pull_request:
     paths:
-      - "recipes/recipe.yml"
       - "recipes/recipe-nvidia.yml"
       - "recipes/modules/**"
       - "containerfiles/nvidia/**"
       - "files/system/**"
       - "files/scripts/**"
       - "cosign.pub"
-      - ".github/workflows/build.yml"
+      - ".github/workflows/build-nvidia.yml"
   workflow_dispatch: # allow manually triggering builds
 concurrency:
   # only run one build at a time
