@@ -10,7 +10,7 @@ name: bluedev-nvidia
 description: Niri + Dux Modular Shell desktop image with NVIDIA drivers (Universal Blue Silverblue)
 
 # the base image to build on top of (FROM) and the version tag to use
-base-image: ghcr.io/blue-build/base-images/fedora-base-nvidia
+base-image: quay.io/fedora-ostree-desktops/base-atomic
 # Pin the 2026-12-23 base (kernel 7.3.10-300.fc45.x86_64). "latest" can move
 # independently of the akmods images and recreate a kernel/initramfs mismatch.
 image-version: "45-20261223"
@@ -31,6 +31,9 @@ modules:
   - from-file: modules/devel-base.yml
   - from-file: modules/nvidia.yml
 
+  - type: os-release
+    properties:
+      PRETTY_NAME: BlueDev OS for Nvidia (FROM BlueBuild silverblue)
   # Flatpak: no module needed — ublue bases ship with the system Flathub remote
   # configured; apps are installed once per machine via
   # /usr/local/bin/install-flatpaks.sh (post-install, not re-run on updates).
