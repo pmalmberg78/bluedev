@@ -29,6 +29,7 @@ modules:
   - from-file: modules/niri-base.yml
   # dev env
   - from-file: modules/devel-base.yml
+  - from-file: modules/nvidia.yml
 
   # Flatpak: no module needed — ublue bases ship with the system Flathub remote
   # configured; apps are installed once per machine via

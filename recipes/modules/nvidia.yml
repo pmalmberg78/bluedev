@@ -1,0 +1,44 @@
+---
+# yaml-language-server: $schema=https://schema.blue-build.org/module-v1.json
+
+  # NVIDIA kernel driver from a kernel-matched, digest-pinned akmods image.
+  # The built-in akmods module follows moving main-45 tags independently; on
+  # 2026-12-27 those resolved to 7.3.10 (common) and 7.3.11 (NVIDIA), which
+  # produced the boot failure. The pinned Containerfile uses the matching
+  # 7.3.10 NVIDIA image and refuses to install if the kernel versions differ.
+  # RTX 2060 = Turing -> the open kernel module flavour is the preferred option.
+  # Secure Boot: the driver still needs a MOK enrollment on the host (one-time),
+  # or Secure Boot disabled — same requirement as the old rpm-ostree layering flow.
+modules:
+  - type: containerfile
+    containerfiles:
+      - nvidia
+
+  - type: kargs
+    kargs:
+      - rd.driver.blacklist=nouveau
+      - modprobe.blacklist=nouveau
+      - nvidia-drm.modeset=1
+      - nvidia-drm.fbdev=1
+      - initcall_blacklist=simpledrm_platform_driver_init
+      # Razer Blade can report the lid as closed after resume, causing logind
+      # to suspend again. Force an initial open state to prevent that loop.
+      - button.lid_init_state=open
+
+  # The NVIDIA installer changes dracut configuration, so regenerate after it.
+  - type: initramfs
+
+  - type: script
+    snippets:
+      - cp /usr/lib/modprobe.d/nvidia-modeset.conf /etc/modprobe.d/nvidia-modeset.conf
+      - sed -i 's/omit_drivers/force_drivers/g' /usr/lib/dracut/dracut.conf.d/99-nvidia.conf
+      - sed -i 's/ nvidia / i915 amdgpu nvidia /g' /usr/lib/dracut/dracut.conf.d/99-nvidia.conf
+      
+  # Fail the build rather than publishing an image with an incomplete boot pair.
+  - type: script
+    snippets:
+      - |
+        set -euo pipefail
+        mapfile -t kernels < <(rpm -q --queryformat '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel-core)
+        [[ "${#kernels[@]}" -eq 1 ]]
+        test -s "/usr/lib/modules/${kernels[0]}/initramfs.img"
