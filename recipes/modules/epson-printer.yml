@@ -3,4 +3,4 @@
 type: dnf
 install:
   packages:
-    - "https://download-center.epson.com/f/module/c65280ed-0f85-402a-b4fd-3ffef9c55bdf/epson-inkjet-printer-escpr-1.8.10-1.x86_64.rpm"
+    - epson-inkjet-printer-escpr-1.8.10-1.x86_64.rpm
