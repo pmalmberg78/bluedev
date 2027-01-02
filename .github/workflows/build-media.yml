@@ -26,6 +26,7 @@ on:
       - "files/media-scripts/**"
       - "files/system/**"
       - "files/scripts/**"
+      - "files/dnf/**"
       - "cosign.pub"
       - ".github/workflows/build-media.yml"
   workflow_dispatch: # allow manually triggering builds

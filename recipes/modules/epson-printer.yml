@@ -4,3 +4,5 @@ type: dnf
 install:
   packages:
     - epson-inkjet-printer-escpr-1.8.10-1.x86_64.rpm
+    - epsonscan2-6.7.0.0-1.x86_64.rpm # Epson Scan 2: GUI front-end + SANE backend (files/dnf/)
+    - epsonscan2-non-free-plugin-1.0.0.5-1.x86_64.rpm # network scanning / extra image processing (files/dnf/)

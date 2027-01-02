@@ -37,7 +37,7 @@ modules:
       - source: system
         destination: / # copies files/system/* into your image's root folder /
       - source: scripts
-        destination: /usr/local/bin # host-side helpers; install-flatpaks.sh is run once after install
+        destination: /usr/bin # host-side helpers; NOT /usr/local/bin — runtime symlink to /var/usrlocal hides baked-in files. install-flatpaks.sh is run once after install
       - source: media-system
         destination: / # files/media-system/* -> image root (etc/modules-load.d/zfs.conf: autoload ZFS at boot)
 
@@ -58,7 +58,7 @@ modules:
   #      Create pools with writable mountpoints (immutable /):
   #        zpool create -m /var/tank tank /dev/sdX
   #      Scrubs: systemctl enable --now zfs-scrub-weekly@tank.timer
-  #   2. Flatpaks: run /usr/local/bin/install-flatpaks.sh once (same as bluedev).
+  #   2. Flatpaks: run /usr/bin/install-flatpaks.sh once (same as bluedev).
   #   3. Secure Boot: the ZFS kmod is signed with uBlue's key — enroll the
   #      uBlue MOK key once on the machine (see ublue-os/akmods README), or
   #      run with Secure Boot disabled.

@@ -23,5 +23,5 @@ modules:
     remove:
       packages:
         - firefox
-        - firefox-langpacks # replaced by the flatpak installed via /usr/local/bin/install-flatpaks.sh
+        - firefox-langpacks # replaced by the flatpak installed via /usr/bin/install-flatpaks.sh
   - from-file: modules/epson-printer.yml

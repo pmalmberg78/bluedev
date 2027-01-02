@@ -21,7 +21,7 @@ modules:
       - source: system
         destination: / # copies files/system/* into the image root
       - source: scripts
-        destination: /usr/local/bin # host-side helpers; run install-flatpaks.sh once after install
+        destination: /usr/bin # host-side helpers; NOT /usr/local/bin — runtime symlink to /var/usrlocal hides baked-in files. run install-flatpaks.sh once after install
 
   # FCOS ships no desktop stack, so add the foundation the Silverblue recipes
   # get for free: Wayland/GL (AMD+Intel only — no NVIDIA on FCOS), audio,

@@ -14,13 +14,13 @@ image-version: stable
 
 modules:
   # Baked-in server config: ZFS module autoload, NFS exports template,
-  # quadlet example for the LLM stack. Runtime helpers go to /usr/local/bin.
+  # quadlet example for the LLM stack. Runtime helpers go to /usr/bin.
   - type: files
     files:
       - source: server-system
         destination: / # copies files/server-system/* into the image root
       - source: server-scripts
-        destination: /usr/local/bin # bluedev-nfs-setup, strata-setup; run once each
+        destination: /usr/bin # bluedev-nfs-setup, strata-setup; run once each (NOT /usr/local/bin: runtime symlink to /var/usrlocal hides baked-in files)
 
   # Everything else (nfs-utils, distrobox, zfs tools, podman-compose,
   # firewalld, cockpit) is already in the uCore base. This is the one gap:

@@ -17,7 +17,7 @@ modules:
       - source: system
         destination: / # copies files/system/* into the image root
       - source: scripts
-        destination: /usr/local/bin # host-side helpers; install-flatpaks.sh is run once after install
+        destination: /usr/bin # host-side helpers; NOT /usr/local/bin — runtime symlink to /var/usrlocal hides baked-in files. install-flatpaks.sh is run once after install
 
   - type: dnf
     repos:
@@ -46,7 +46,7 @@ modules:
     remove:
       packages:
         - firefox
-        - firefox-langpacks # replaced by the flatpak installed via /usr/local/bin/install-flatpaks.sh
+        - firefox-langpacks # replaced by the flatpak installed via /usr/bin/install-flatpaks.sh
 
   # Flatpak setup is intentionally post-install, like the Niri recipes.
 

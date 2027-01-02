@@ -18,12 +18,12 @@ modules:
       - source: system
         destination: / # copies files/system/* into your image's root folder /
       - source: scripts
-        destination: /usr/local/bin # host-side helpers; install-flatpaks.sh is run once after install
+        destination: /usr/bin # host-side helpers; NOT /usr/local/bin — that is a runtime symlink to /var/usrlocal, which would hide baked-in files. install-flatpaks.sh is run once after install
 
   - from-file: modules/niri-base.yml
   - from-file: modules/devel-base.yml
   # Flatpak: runtime ships in the Silverblue base; official Fedora images do
-  # NOT preconfigure Flathub, so /usr/local/bin/install-flatpaks.sh adds the
+  # NOT preconfigure Flathub, so /usr/bin/install-flatpaks.sh adds the
   # remote and installs apps once per machine (post-install, not on updates).
   - type: os-release
     properties:

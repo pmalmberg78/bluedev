@@ -13,6 +13,7 @@ on:
       - "recipes/modules/**"
       - "files/system/**"
       - "files/scripts/**"
+      - "files/dnf/**"
       - "cosign.pub"
       - ".github/workflows/build.yml"
   pull_request:
@@ -20,6 +21,7 @@ on:
       - "recipes/recipe.yml"
       - "recipes/modules/**"
       - "files/system/**"
+      - "files/dnf/**"
       - "files/scripts/**"
       - "cosign.pub"
       - ".github/workflows/build.yml"

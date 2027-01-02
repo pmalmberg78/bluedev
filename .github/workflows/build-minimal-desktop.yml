@@ -21,6 +21,7 @@ on:
       - "recipes/modules/**"
       - "files/system/**"
       - "files/scripts/**"
+      - "files/dnf/**"
       - "cosign.pub"
       - ".github/workflows/build-minimal-desktop.yml"
   workflow_dispatch: # allow manually triggering builds

@@ -23,7 +23,7 @@ modules:
       - source: system
         destination: /
       - source: scripts
-        destination: /usr/local/bin # host-side helpers; install-flatpaks.sh is run once after install
+        destination: /usr/bin # host-side helpers; NOT /usr/local/bin — runtime symlink to /var/usrlocal hides baked-in files. install-flatpaks.sh is run once after install
 
   # base packages
   - from-file: modules/niri-base.yml
@@ -36,6 +36,6 @@ modules:
       PRETTY_NAME: BlueDev-Nvidia 45
   # Flatpak: no module needed — ublue bases ship with the system Flathub remote
   # configured; apps are installed once per machine via
-  # /usr/local/bin/install-flatpaks.sh (post-install, not re-run on updates).
+  # /usr/bin/install-flatpaks.sh (post-install, not re-run on updates).
 
   - type: signing
