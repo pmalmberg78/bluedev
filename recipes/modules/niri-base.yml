@@ -1,25 +1,27 @@
 ---
 # yaml-language-server: $schema=https://schema.blue-build.org/module-v1.json
-type: dnf
-repos:
-  copr:
-    # The DMS COPR enables dux-repo automatically as a runtime dependency.
-    - duxlabs/dms
-install:
-  packages:
-    - niri # scrollable-tiling Wayland compositor (official Fedora repo, no COPR needed)
-    - dms # Dux Modular Shell; pulls dux-qt-runtime from dux-repo
-    - wl-clipboard # terminal<->GUI clipboard access
-    - zsh
-    - fzf
-    - ufw
-    - zoxide
-    - piper
-    - libratbag-ratbagd
-    - openvpn
-    - stow
-    - gutenprint-cups # printer drivers Canon, Epson & HP
-remove:
-  packages:
-    - firefox
-    - firefox-langpacks # replaced by the flatpak installed via /usr/local/bin/install-flatpaks.sh
+modules:
+  - type: dnf
+    repos:
+      copr:
+        # The DMS COPR enables dux-repo automatically as a runtime dependency.
+        - duxlabs/dms
+    install:
+      packages:
+        - niri # scrollable-tiling Wayland compositor (official Fedora repo, no COPR needed)
+        - dms # Dux Modular Shell; pulls dux-qt-runtime from dux-repo
+        - wl-clipboard # terminal<->GUI clipboard access
+        - zsh
+        - fzf
+        - ufw
+        - zoxide
+        - piper
+        - libratbag-ratbagd
+        - openvpn
+        - stow
+        
+    remove:
+      packages:
+        - firefox
+        - firefox-langpacks # replaced by the flatpak installed via /usr/local/bin/install-flatpaks.sh
+  - from-file: modules/epson-printer.yml

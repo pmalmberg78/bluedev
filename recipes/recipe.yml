@@ -25,5 +25,7 @@ modules:
   # Flatpak: runtime ships in the Silverblue base; official Fedora images do
   # NOT preconfigure Flathub, so /usr/local/bin/install-flatpaks.sh adds the
   # remote and installs apps once per machine (post-install, not on updates).
-
+  - type: os-release
+    properties:
+      PRETTY_NAME: BlueDev 45
   - type: signing # this sets up the proper policy & signing files for signed images to work fully
